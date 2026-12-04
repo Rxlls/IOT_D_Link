@@ -2,6 +2,8 @@
 
 ## —— CVE-2026-135788 的新增受影响型号
 
+> [English](README.md) | **中文**
+
 > **这不是新漏洞。** `anweb` 的 `sysutils` 诊断参数注入已经在 D-Link DIR-X1860 上公开（CVE-2026-135788，VulDB CNA，2026-11-24）。DIR-620S 也有同源 CVE-2026-138102（2026-11-29）。本文仅记录 **DIR-1260 4.5.2 (NON4RU)** 上的独立复现，把它作为 CVE-2026-135788 的**新增受影响型号（additional affected product）**，不主张新漏洞、不主张新 CVE。
 
 | 项目 | 内容 |
