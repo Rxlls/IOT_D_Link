@@ -1,19 +1,20 @@
 # D-Link DIR-1260 anweb sysutils 命令注入复现
 
-## —— CVE-2026-135788 的新增受影响型号
+## —— 已获 CVE-2026-156215（与 CVE-2026-135788 同源代码）
 
 > [English](README.md) | **中文**
 
-> **这不是新漏洞。** `anweb` 的 `sysutils` 诊断参数注入已经在 D-Link DIR-X1860 上公开（CVE-2026-135788，VulDB CNA，2026-11-24）。DIR-620S 也有同源 CVE-2026-138102（2026-11-29）。本文仅记录 **DIR-1260 4.5.2 (NON4RU)** 上的独立复现，把它作为 CVE-2026-135788 的**新增受影响型号（additional affected product）**，不主张新漏洞、不主张新 CVE。
+> **本漏洞已获独立 CVE：CVE-2026-156215**（VulDB，VDB-461983，2026-12-20 发布）。它与 CVE-2026-135788（DIR-X1860，2026-11-24）、CVE-2026-138102（DIR-620S，2026-11-29）属于**同一 `anweb` 代码路径**（同一代码基、按型号重编译）。本文记录 **DIR-1260 4.5.2 (NON4RU)** 上的验证与复现，并说明其与上述 CVE 的同源关系。
 
 | 项目 | 内容 |
 |---|---|
 | 漏洞 | `anweb` `sysutils` 命令注入（ping `-I` / traceroute `-s` 未校验） |
 | 本文型号 | D-Link DIR-1260 4.5.2（`DIR_1260_MT7621D_NON4RU`，build 2026-06-19） |
-| 公开 CVE | CVE-2026-135788（DIR-X1860 4.5.2）；CVE-2026-138102（DIR-620S 4.0.2） |
-| 本文定位 | 同源漏洞的 additional affected product，**不是新发现** |
+| 本文 CVE | **CVE-2026-156215**（VulDB，VDB-461983，2026-12-20） |
+| 同源代码 | CVE-2026-135788（DIR-X1860 4.5.2）；CVE-2026-138102（DIR-620S 4.0.2） |
+| 本文定位 | 已获独立 CVE；与 CVE-2026-135788 同源代码（同一 anweb 代码基、不同型号） |
 | 验证方式 | FirmAE + `qemu-system-mipsel` 全系统模拟，`uid=0(root)` |
-| CVSS | 9.9 Critical（与 CVE-2026-135788 一致） |
+| CVSS | 9.9 Critical（CVSS 3.1）/ 9.4（CVSS 4.0） |
 
 ---
 
@@ -299,9 +300,10 @@ Base Score: 9.4 (Critical)
 | 2026-10-17 | 公开的 DIR-X1860 同源 write-up（非本文作者） |
 | 2026-11-24 | CVE-2026-135788 发布（VulDB CNA，VDB-442751） |
 | 2026-11-29 | CVE-2026-138102 发布（DIR-620S，同 anweb 家族） |
-| 2026-12 | 本文整理；DIR-1260 作为 additional affected product 提交 VulDB，不主张新 CVE |
+| 2026-12-19 | 向 VulDB 提交 DIR-1260 复现（Submit #1140144） |
+| 2026-12-20 | **CVE-2026-156215 发布**（VulDB，VDB-461983） |
 
-**本文不声称发现新漏洞，也不声称 DIR-1260 拥有独立 CVE。** 如果 VulDB 认为 DIR-1260 的型号特定构建构成独立条目，那由 VulDB 决定；本文只提供 DIR-1260 上的独立验证证据。
+本文对应的漏洞已获独立编号 **CVE-2026-156215**。它与 CVE-2026-135788 属于同一 `anweb` 代码路径，本文在如实说明这层同源关系的前提下，提供 DIR-1260 上的独立验证证据。
 
 DIR-1260 已 EOL：
 
@@ -317,13 +319,14 @@ DIR-1260 已 EOL：
 
 | CVE | 型号 / 版本 | 组件 / 参数 | 与本文的关系 |
 |---|---|---|---|
-| **CVE-2026-135788** | DIR-X1860 4.5.2 | `anweb` `sysutils`，`-I` / `-s` | **同源**；本文是 DIR-1260 这一新增受影响型号 |
+| 本文漏洞（**CVE-2026-156215**） | DIR-1260 4.5.0 / 4.5.1 / 4.5.2 | `anweb` `action_ping`/`action_traceroute`，`-I` / `-s` | **本文主体**；与 CVE-2026-135788 同源代码，独立编号 |
+| **CVE-2026-135788** | DIR-X1860 4.5.2 | `anweb` `sysutils`，`-I` / `-s` | **同源代码**；同一 `anweb` 代码基，不同型号 |
 | **CVE-2026-138102** | DIR-620S 4.0.2 | `anweb` Diagnostic Handler，参数 `I` | 同 anweb 家族；不同型号/版本 |
 | CVE-2022-50596 | DIR-1260 ≤ v1.20B05 | `GetDeviceSettings` 的 `SetDest` / `Dest` / `Target` | 同型号，但组件、入口、根因均不同 |
 | CVE-2023-44415 | DIR-1260 / DIR-2150 | Telnet CLI 命令注入 | 不同入口（TCP 23），不同组件 |
 | CVE-2026-4627 | DIR-825 / DIR-825R | `libdeuteron_modules.so` 的 NTP 处理 | 同 deuteron 平台，不同组件/函数 |
 
-结论：**DIR-1260 上的这个洞不是新漏洞，而是 CVE-2026-135788 同一条 `anweb` 代码路径在另一个型号上的实例。** 本文的价值是补齐 DIR-1260 这一受影响型号的独立验证，而不是提出新的根因。
+结论：**DIR-1260 上的漏洞与 CVE-2026-135788 属于同一条 `anweb` 代码路径**（同一代码基、按型号重编译）。二者被 VulDB 分别编号为 CVE-2026-156215 与 CVE-2026-135788；本文的价值是提供 DIR-1260 型号上的独立验证证据。
 
 ### 同源判定：二进制对比
 
@@ -339,7 +342,7 @@ DIR-1260 已 EOL：
 | `action_handler` 大小 | 872 B | 868 B |
 | `sysutils:` / ` -I ` / ` -s ` / `is_numeric` / `incorrect_params` / `unset DEUTERON_SERVICE_ID` | 全部存在 | 全部存在 |
 
-结论：不是同一个二进制，但是同一套 `anweb` 代码、同一条漏洞路径，只是按型号重新编译，函数大小只差几十字节。按 CVE 的 CNA 规则（§4.2.13），共享漏洞代码的产品应共用一个 CVE；因此本文按“additional affected product”处理，而不是“新 CVE”。
+结论：不是同一个二进制，但是同一套 `anweb` 代码、同一条漏洞路径，只是按型号重新编译，函数大小只差几十字节。这与 VulDB 分别给出 CVE-2026-156215（DIR-1260）与 CVE-2026-135788（DIR-X1860）两个编号的事实一致：两份固件共享漏洞代码，但为不同型号。
 
 ---
 
@@ -374,3 +377,13 @@ DIR-1260 已 EOL：
 | `0x0042b9e0` | 字符串 `-s` | traceroute 参数名 |
 | `0x0042ba18` | 字符串 ` -I ` | 拼接前缀 |
 | `0x0042ba04` | 字符串 ` -s ` | 拼接前缀 |
+
+---
+
+## 参考
+
+- CVE-2026-156215（本文，VulDB VDB-461983）：<https://vuldb.com/vuln/461983>
+- CVE 官方记录：<https://www.cve.org/CVERecord?id=CVE-2026-156215>
+- NVD：<https://nvd.nist.gov/vuln/detail/CVE-2026-156215>
+- CVE-2026-135788（DIR-X1860，同源代码）：<https://vuldb.com/vuln/442751>
+- DIR-1260 固件来源：<https://ftp.dlink.ru/pub/Router/DIR-1260/Firmware/>

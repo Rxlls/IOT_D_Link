@@ -1,19 +1,20 @@
 # D-Link DIR-1260 anweb sysutils Command Injection
 
-## — Additional Affected Product of CVE-2026-135788
+## — Assigned CVE-2026-156215 (same source code as CVE-2026-135788)
 
 > **English** | [中文](README_zh.md)
 
-> **This is not a new vulnerability.** The `anweb` `sysutils` diagnostic parameter injection was already disclosed for D-Link DIR-X1860 (CVE-2026-135788, VulDB CNA, 2026-11-24). DIR-620S has a related CVE-2026-138102 (2026-11-29). This document only records an independent reproduction on **DIR-1260 4.5.2 (NON4RU)**, treating it as an **additional affected product** of CVE-2026-135788. It does not claim a new vulnerability or a new CVE.
+> **This vulnerability has been assigned its own CVE: CVE-2026-156215** (VulDB, VDB-461983, published 2026-12-20). It shares the **same `anweb` code path** (same codebase, rebuilt per model) with CVE-2026-135788 (DIR-X1860, 2026-11-24) and CVE-2026-138102 (DIR-620S, 2026-11-29). This document records the verification and reproduction on **DIR-1260 4.5.2 (NON4RU)** and explains the same-source relationship to those CVEs.
 
 | Item | Content |
 |---|---|
 | Vulnerability | `anweb` `sysutils` command injection (unvalidated ping `-I` / traceroute `-s`) |
 | Model in this document | D-Link DIR-1260 4.5.2 (`DIR_1260_MT7621D_NON4RU`, build 2026-06-19) |
-| Public CVEs | CVE-2026-135788 (DIR-X1860 4.5.2); CVE-2026-138102 (DIR-620S 4.0.2) |
-| Positioning | Additional affected product of the same vulnerability, **not a new discovery** |
+| CVE for this document | **CVE-2026-156215** (VulDB, VDB-461983, 2026-12-20) |
+| Same-source CVEs | CVE-2026-135788 (DIR-X1860 4.5.2); CVE-2026-138102 (DIR-620S 4.0.2) |
+| Positioning | Assigned its own CVE; same source code as CVE-2026-135788 (same anweb codebase, different model) |
 | Verification | FirmAE + `qemu-system-mipsel` full-system emulation, `uid=0(root)` |
-| CVSS | 9.9 Critical (consistent with CVE-2026-135788) |
+| CVSS | 9.9 Critical (CVSS 3.1) / 9.4 (CVSS 4.0) |
 
 ---
 
@@ -299,9 +300,10 @@ Notes:
 | 2026-10-17 | Public DIR-X1860 write-up for the same code path (not by this document's author) |
 | 2026-11-24 | CVE-2026-135788 published (VulDB CNA, VDB-442751) |
 | 2026-11-29 | CVE-2026-138102 published (DIR-620S, same anweb family) |
-| 2026-12 | This document compiled; DIR-1260 submitted to VulDB as an additional affected product, with no claim of a new CVE |
+| 2026-12-19 | DIR-1260 reproduction submitted to VulDB (Submit #1140144) |
+| 2026-12-20 | **CVE-2026-156215 published** (VulDB, VDB-461983) |
 
-**This document does not claim the discovery of a new vulnerability, nor does it claim that DIR-1260 has its own CVE.** If VulDB considers the model-specific DIR-1260 build to be a separate entry, that is VulDB's decision; this document only provides independent verification evidence for DIR-1260.
+This vulnerability has been assigned its own ID, **CVE-2026-156215**. It shares the same `anweb` code path as CVE-2026-135788; this document provides independent verification evidence for DIR-1260 while stating that same-source relationship accurately.
 
 DIR-1260 is EOL:
 
@@ -317,13 +319,14 @@ Vendor remediation is therefore unlikely; treat the device as end-of-support (is
 
 | CVE | Model / Version | Component / Parameter | Relationship to This Document |
 |---|---|---|---|
-| **CVE-2026-135788** | DIR-X1860 4.5.2 | `anweb` `sysutils`, `-I` / `-s` | **Same code path**; this document adds DIR-1260 as an affected model |
+| **This vulnerability (CVE-2026-156215)** | DIR-1260 4.5.0 / 4.5.1 / 4.5.2 | `anweb` `action_ping`/`action_traceroute`, `-I` / `-s` | **Subject of this document**; same source code as CVE-2026-135788, separate ID |
+| **CVE-2026-135788** | DIR-X1860 4.5.2 | `anweb` `sysutils`, `-I` / `-s` | **Same source code**; same `anweb` codebase, different model |
 | **CVE-2026-138102** | DIR-620S 4.0.2 | `anweb` Diagnostic Handler, parameter `I` | Same anweb family; different model/version |
 | CVE-2022-50596 | DIR-1260 ≤ v1.20B05 | `GetDeviceSettings` `SetDest` / `Dest` / `Target` | Same model, but different component, entry point, and root cause |
 | CVE-2023-44415 | DIR-1260 / DIR-2150 | Telnet CLI command injection | Different entry point (TCP 23), different component |
 | CVE-2026-4627 | DIR-825 / DIR-825R | `libdeuteron_modules.so` NTP handling | Same deuteron platform, different component/function |
 
-Conclusion: **the issue on DIR-1260 is not a new vulnerability; it is an instance of the same `anweb` code path as CVE-2026-135788 on another model.** The value of this document is independent verification of DIR-1260 as an affected model, not the proposal of a new root cause.
+Conclusion: **the issue on DIR-1260 shares the same `anweb` code path as CVE-2026-135788** (same codebase, rebuilt per model). VulDB assigned them separate IDs, CVE-2026-156215 and CVE-2026-135788; the value of this document is independent verification evidence on the DIR-1260 model.
 
 ### Same-Code Determination: Binary Comparison
 
@@ -339,7 +342,7 @@ To confirm "same code, but not the same binary", anweb was extracted from the pu
 | `action_handler` size | 872 B | 868 B |
 | `sysutils:` / ` -I ` / ` -s ` / `is_numeric` / `incorrect_params` / `unset DEUTERON_SERVICE_ID` | All present | All present |
 
-Conclusion: not the same binary, but the same `anweb` codebase and the same vulnerable path, rebuilt per model with only tens of bytes of difference in function sizes. Under the CVE CNA rules (§4.2.13), products that share vulnerable code should share one CVE; therefore this document treats DIR-1260 as an "additional affected product" rather than a "new CVE".
+Conclusion: not the same binary, but the same `anweb` codebase and the same vulnerable path, rebuilt per model with only tens of bytes of difference in function sizes. This is consistent with VulDB assigning two IDs, CVE-2026-156215 (DIR-1260) and CVE-2026-135788 (DIR-X1860): the two firmwares share the vulnerable code but are different models.
 
 ---
 
@@ -374,3 +377,13 @@ The addresses below are based on `anweb` from `DIR_1260_MT7621D_NON4RU_4.5.2` (M
 | `0x0042b9e0` | String `-s` | traceroute parameter name |
 | `0x0042ba18` | String ` -I ` | Concatenation prefix |
 | `0x0042ba04` | String ` -s ` | Concatenation prefix |
+
+---
+
+## References
+
+- CVE-2026-156215 (this document, VulDB VDB-461983): <https://vuldb.com/vuln/461983>
+- Official CVE record: <https://www.cve.org/CVERecord?id=CVE-2026-156215>
+- NVD: <https://nvd.nist.gov/vuln/detail/CVE-2026-156215>
+- CVE-2026-135788 (DIR-X1860, same source code): <https://vuldb.com/vuln/442751>
+- DIR-1260 firmware source: <https://ftp.dlink.ru/pub/Router/DIR-1260/Firmware/>
